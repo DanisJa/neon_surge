@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON SURGE - Leaderboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0D0D0D;
+      min-height: 100vh;
+      font-family: 'Press Start 2P', monospace;
+      color: #00FF00;
+      overflow: hidden;
+    }
+
+    /* CRT Effect */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      text-align: center;
+      padding: 30px 0;
+      border-bottom: 4px solid #FF6600;
+      margin-bottom: 30px;
+    }
+
+    .title {
+      font-size: 42px;
+      color: #FF6600;
+      text-shadow:
+        0 0 10px #FF6600,
+        0 0 20px #FF6600,
+        0 0 40px #FF6600;
+      letter-spacing: 4px;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #FF6600, 0 0 20px #FF6600; }
+      to { text-shadow: 0 0 20px #FF6600, 0 0 40px #FF6600, 0 0 60px #FF6600; }
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: #00FFFF;
+      margin-top: 15px;
+      text-shadow: 0 0 10px #00FFFF;
+    }
+
+    .leaderboard {
+      flex: 1;
+      background: rgba(0, 255, 255, 0.05);
+      border: 2px solid #00FFFF;
+      border-radius: 10px;
+      padding: 25px;
+      box-shadow:
+        0 0 20px rgba(0, 255, 255, 0.3),
+        inset 0 0 20px rgba(0, 255, 255, 0.1);
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      margin: 8px 0;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 5px;
+      border-left: 4px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .score-row:hover {
+      background: rgba(255, 102, 0, 0.1);
+      border-left-color: #FF6600;
+    }
+
+    .score-row.gold {
+      border-left-color: #FFD700;
+      background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), transparent);
+    }
+
+    .score-row.silver {
+      border-left-color: #C0C0C0;
+      background: linear-gradient(90deg, rgba(192, 192, 192, 0.15), transparent);
+    }
+
+    .score-row.bronze {
+      border-left-color: #CD7F32;
+      background: linear-gradient(90deg, rgba(205, 127, 50, 0.15), transparent);
+    }
+
+    .rank {
+      font-size: 24px;
+      width: 80px;
+      color: #00FFFF;
+    }
+
+    .rank.gold { color: #FFD700; }
+    .rank.silver { color: #C0C0C0; }
+    .rank.bronze { color: #CD7F32; }
+
+    .name {
+      font-size: 28px;
+      flex: 1;
+      color: #FFFFFF;
+      letter-spacing: 8px;
+    }
+
+    .score {
+      font-size: 28px;
+      color: #00FF00;
+      text-shadow: 0 0 10px #00FF00;
+      min-width: 200px;
+      text-align: right;
+    }
+
+    .stars {
+      margin-left: 20px;
+      font-size: 16px;
+      min-width: 120px;
+    }
+
+    .current-player {
+      margin-top: 30px;
+      padding: 25px;
+      background: rgba(255, 102, 0, 0.1);
+      border: 3px solid #FF6600;
+      border-radius: 10px;
+      text-align: center;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 102, 0, 0.5); }
+      50% { box-shadow: 0 0 40px rgba(255, 102, 0, 0.8); }
+    }
+
+    .current-label {
+      font-size: 14px;
+      color: #FF6600;
+      margin-bottom: 15px;
+    }
+
+    .current-name {
+      font-size: 24px;
+      color: #FFFFFF;
+      letter-spacing: 4px;
+      margin-bottom: 15px;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .current-score {
+      font-size: 48px;
+      color: #00FF00;
+      text-shadow: 0 0 20px #00FF00;
+      margin-bottom: 10px;
+    }
+
+    .current-rank {
+      font-size: 18px;
+      color: #00FFFF;
+    }
+
+    .waiting {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      font-size: 18px;
+    }
+
+    .attract-mode {
+      text-align: center;
+      padding: 60px;
+      animation: fadeInOut 3s ease-in-out infinite;
+    }
+
+    @keyframes fadeInOut {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    .attract-text {
+      font-size: 24px;
+      color: #FF6600;
+      margin-bottom: 20px;
+    }
+
+    .insert-coin {
+      font-size: 20px;
+      color: #00FFFF;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .empty-slot {
+      opacity: 0.3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="title">NEON SURGE</h1>
+      <p class="subtitle">HIGH SCORES</p>
+    </header>
+
+    <div class="leaderboard" id="leaderboard">
+      <!-- Scores will be populated by JavaScript -->
+    </div>
+
+    <div class="current-player" id="current-player" style="display: none;">
+      <div class="current-label">NOW PLAYING</div>
+      <div class="current-name" id="current-name">---</div>
+      <div class="current-score" id="current-score">0</div>
+      <div class="current-rank" id="current-rank">--</div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/leaderboard-display.js"></script>
+</body>
+</html>
