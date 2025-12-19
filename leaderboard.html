@@ -40,12 +40,19 @@
     }
 
     .container {
-      max-width: 900px;
+      max-width: 1400px;
       margin: 0 auto;
       padding: 20px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+    }
+
+    .main-content {
+      display: flex;
+      gap: 30px;
+      flex: 1;
+      align-items: flex-start;
     }
 
     .header {
@@ -79,7 +86,7 @@
     }
 
     .leaderboard {
-      flex: 1;
+      flex: 2;
       background: rgba(0, 255, 255, 0.05);
       border: 2px solid #00FFFF;
       border-radius: 10px;
@@ -152,13 +159,14 @@
     }
 
     .current-player {
-      margin-top: 30px;
+      flex: 1;
       padding: 25px;
       background: rgba(255, 102, 0, 0.1);
       border: 3px solid #FF6600;
       border-radius: 10px;
       text-align: center;
       animation: pulse 1.5s ease-in-out infinite;
+      min-width: 300px;
     }
 
     @keyframes pulse {
@@ -249,15 +257,17 @@
       <p class="subtitle">HIGH SCORES</p>
     </header>
 
-    <div class="leaderboard" id="leaderboard">
-      <!-- Scores will be populated by JavaScript -->
-    </div>
+    <div class="main-content">
+      <div class="leaderboard" id="leaderboard">
+        <!-- Scores will be populated by JavaScript -->
+      </div>
 
-    <div class="current-player" id="current-player" style="display: none;">
-      <div class="current-label">NOW PLAYING</div>
-      <div class="current-name" id="current-name">---</div>
-      <div class="current-score" id="current-score">0</div>
-      <div class="current-rank" id="current-rank">--</div>
+      <div class="current-player" id="current-player" style="display: none;">
+        <div class="current-label">NOW PLAYING</div>
+        <div class="current-name" id="current-name">---</div>
+        <div class="current-score" id="current-score">0</div>
+        <div class="current-rank" id="current-rank">--</div>
+      </div>
     </div>
   </div>
 

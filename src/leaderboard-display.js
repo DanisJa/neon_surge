@@ -253,7 +253,8 @@ class LeaderboardDisplay {
       return;
     }
 
-    container.style.display = 'block';
+    container.style.display = 'flex';
+    container.style.flexDirection = 'column';
 
     // Show "{NAME} IS PLAYING CURRENTLY..."
     nameEl.textContent = `${this.currentGame.name} IS PLAYING CURRENTLY...`;
