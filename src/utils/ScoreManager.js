@@ -45,11 +45,12 @@ class ScoreManagerClass {
   }
 
   // Start a new game session
-  async startGame(playerName) {
-    console.log('Starting game for player:', playerName);
+  async startGame(playerName, playerEmail = null) {
+    console.log('Starting game for player:', playerName, 'email:', playerEmail);
 
     this.currentGame = {
       playerName: playerName.toUpperCase(),
+      playerEmail: playerEmail,
       score: 0,
       startTime: Date.now(),
       phase: 'EASY',
@@ -118,6 +119,7 @@ class ScoreManagerClass {
 
     const finalScore = {
       name: this.currentGame.playerName,
+      email: this.currentGame.playerEmail,
       score: this.currentGame.score,
       time: Math.floor((Date.now() - this.currentGame.startTime) / 1000),
       bestCombo: this.currentGame.bestCombo,
@@ -160,20 +162,27 @@ class ScoreManagerClass {
     }
   }
 
-  // Save score to Supabase
+  // Save score to Supabase (upsert to handle unique player_name constraint)
   async saveOnlineScore(score) {
     if (!this.supabase) return;
 
     try {
-      const { error } = await this.supabase.from('scores').insert([
+      const { error } = await this.supabase.from('scores').upsert(
+        [
+          {
+            player_name: score.name,
+            email: score.email,
+            score: score.score,
+            survival_time: score.time,
+            best_combo: score.bestCombo,
+            asteroids_destroyed: score.asteroidsDestroyed,
+          },
+        ],
         {
-          player_name: score.name,
-          score: score.score,
-          survival_time: score.time,
-          best_combo: score.bestCombo,
-          asteroids_destroyed: score.asteroidsDestroyed,
-        },
-      ]);
+          onConflict: 'player_name',
+          ignoreDuplicates: false,
+        }
+      );
       if (error) throw error;
     } catch (error) {
       console.error('Failed to save score online:', error);
@@ -215,7 +224,7 @@ class ScoreManagerClass {
     return rank === -1 ? scores.length + 1 : rank + 1;
   }
 
-  // Broadcast current game state to leaderboard display
+  // Broadcast current game state to leaderboard display via Supabase
   async broadcastCurrentGame() {
     const data = this.currentGame
       ? {
@@ -227,11 +236,7 @@ class ScoreManagerClass {
         }
       : null;
 
-    // Always save to localStorage (for same-browser leaderboard)
-    localStorage.setItem(STORAGE_KEYS.CURRENT_GAME, JSON.stringify(data));
-    console.log('Broadcast to localStorage:', data);
-
-    // Update Supabase realtime
+    // Update Supabase realtime (primary method for cross-device leaderboard)
     if (this.isOnline && this.supabase) {
       if (data && this.currentPlayerId) {
         await this.updateCurrentPlayerRecord(data);
@@ -240,7 +245,7 @@ class ScoreManagerClass {
       }
     }
 
-    // Also dispatch custom event for same-window updates
+    // Dispatch custom event for same-window updates
     window.dispatchEvent(
       new CustomEvent('gameUpdate', { detail: data })
     );
@@ -346,6 +351,31 @@ class ScoreManagerClass {
         .subscribe();
     }
     return null;
+  }
+
+  // Check if a player name is already taken
+  async isNameTaken(playerName) {
+    if (!this.isOnline || !this.supabase) {
+      // Check local storage
+      const localScores = this.getLocalScores();
+      return localScores.some(
+        (s) => s.name.toUpperCase() === playerName.toUpperCase()
+      );
+    }
+
+    try {
+      const { data, error } = await this.supabase
+        .from('scores')
+        .select('player_name')
+        .eq('player_name', playerName.toUpperCase())
+        .limit(1);
+
+      if (error) throw error;
+      return data && data.length > 0;
+    } catch (error) {
+      console.error('Failed to check name:', error);
+      return false;
+    }
   }
 
   // Clear all scores (admin function)

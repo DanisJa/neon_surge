@@ -235,22 +235,9 @@ class LeaderboardDisplay {
   }
 
   watchCurrentGame() {
-    // Always poll localStorage for current game updates
-    // This works as primary source when offline and backup when online
-    setInterval(() => {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEYS.CURRENT_GAME);
-        const currentGame = stored ? JSON.parse(stored) : null;
-
-        if (JSON.stringify(currentGame) !== JSON.stringify(this.currentGame)) {
-          console.log('Current game update from localStorage:', currentGame);
-          this.currentGame = currentGame;
-          this.renderCurrentPlayer();
-        }
-      } catch (e) {
-        console.error('Error reading localStorage:', e);
-      }
-    }, 500);
+    // Supabase real-time handles all current game updates
+    // No localStorage polling needed - updates come via handleCurrentPlayerUpdate()
+    console.log('Current game updates will come from Supabase real-time channel');
   }
 
   renderCurrentPlayer() {
