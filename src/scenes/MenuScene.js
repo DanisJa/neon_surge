@@ -16,6 +16,9 @@ export class MenuScene extends Phaser.Scene {
     // Background stars
     this.createStarfield();
 
+    // 90s TV style scrolling tickers
+    this.createScrollingTickers();
+
     // Title
     this.titleText = this.add
       .text(width / 2, 120, 'NEON SURGE', {
@@ -106,6 +109,32 @@ export class MenuScene extends Phaser.Scene {
       graphics.fillStyle(0xffffff, alpha);
       graphics.fillCircle(x, y, size);
     }
+  }
+
+  createScrollingTickers() {
+    const { width, height } = this.cameras.main;
+    const tickerText = 'BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 ';
+
+    // Top ticker bar background
+    this.add.rectangle(width / 2, 15, width, 30, 0x000000, 0.7);
+
+    // Top ticker - scrolling LEFT
+    this.topTicker = this.add.text(0, 15, tickerText + tickerText, {
+      fontFamily: '"Press Start 2P", monospace',
+      fontSize: '10px',
+      fill: '#FF6600',
+    }).setOrigin(0, 0.5);
+
+    // Bottom ticker bar background
+    this.add.rectangle(width / 2, height - 15, width, 30, 0x000000, 0.7);
+
+    // Bottom ticker - scrolling RIGHT
+    this.bottomTicker = this.add.text(0, height - 15, tickerText + tickerText, {
+      fontFamily: '"Press Start 2P", monospace',
+      fontSize: '10px',
+      fill: '#00FFFF',
+    }).setOrigin(0, 0.5);
+    this.bottomTicker.x = -this.bottomTicker.width / 2;
   }
 
   async createHighScoreDisplay() {
@@ -209,6 +238,21 @@ export class MenuScene extends Phaser.Scene {
       if (a.sprite.y < -50) a.sprite.y = height + 50;
       if (a.sprite.y > height + 50) a.sprite.y = -50;
     });
+
+    // Animate scrolling tickers (90s TV style)
+    const tickerSpeed = 100;
+    if (this.topTicker) {
+      this.topTicker.x -= (tickerSpeed * delta) / 1000;
+      if (this.topTicker.x <= -this.topTicker.width / 2) {
+        this.topTicker.x = 0;
+      }
+    }
+    if (this.bottomTicker) {
+      this.bottomTicker.x += (tickerSpeed * delta) / 1000;
+      if (this.bottomTicker.x >= 0) {
+        this.bottomTicker.x = -this.bottomTicker.width / 2;
+      }
+    }
   }
 
   resetIdleTimer() {

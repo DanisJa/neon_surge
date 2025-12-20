@@ -20,6 +20,9 @@ export class GameOverScene extends Phaser.Scene {
     // Background
     this.createStarfield();
 
+    // 90s TV style scrolling tickers
+    this.createScrollingTickers();
+
     // Game Over title
     const gameOverText = this.add
       .text(width / 2, 80, 'GAME OVER', {
@@ -214,24 +217,6 @@ export class GameOverScene extends Phaser.Scene {
       this.scene.start('MenuScene');
     });
 
-    // Photo opportunity prompt
-    this.time.delayedCall(3000, () => {
-      const photoPrompt = this.add
-        .text(width / 2, height - 50, 'PHOTO OPPORTUNITY!', {
-          fontFamily: '"Press Start 2P", monospace',
-          fontSize: '12px',
-          fill: '#888888',
-        })
-        .setOrigin(0.5);
-
-      this.tweens.add({
-        targets: photoPrompt,
-        alpha: { from: 1, to: 0.3 },
-        duration: 1000,
-        yoyo: true,
-        repeat: -1,
-      });
-    });
   }
 
   createStarfield() {
@@ -246,6 +231,49 @@ export class GameOverScene extends Phaser.Scene {
 
       graphics.fillStyle(0xffffff, alpha);
       graphics.fillCircle(x, y, size);
+    }
+  }
+
+  createScrollingTickers() {
+    const { width, height } = this.cameras.main;
+    const tickerText = 'BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 BY STRINTECH \u2022 ';
+
+    // Top ticker bar background
+    this.add.rectangle(width / 2, 15, width, 30, 0x000000, 0.7);
+
+    // Top ticker - scrolling LEFT
+    this.topTicker = this.add.text(0, 15, tickerText + tickerText, {
+      fontFamily: '"Press Start 2P", monospace',
+      fontSize: '10px',
+      fill: '#FF6600',
+    }).setOrigin(0, 0.5);
+
+    // Bottom ticker bar background
+    this.add.rectangle(width / 2, height - 15, width, 30, 0x000000, 0.7);
+
+    // Bottom ticker - scrolling RIGHT
+    this.bottomTicker = this.add.text(0, height - 15, tickerText + tickerText, {
+      fontFamily: '"Press Start 2P", monospace',
+      fontSize: '10px',
+      fill: '#00FFFF',
+    }).setOrigin(0, 0.5);
+    this.bottomTicker.x = -this.bottomTicker.width / 2;
+  }
+
+  update(time, delta) {
+    // Animate scrolling tickers (90s TV style)
+    const tickerSpeed = 100;
+    if (this.topTicker) {
+      this.topTicker.x -= (tickerSpeed * delta) / 1000;
+      if (this.topTicker.x <= -this.topTicker.width / 2) {
+        this.topTicker.x = 0;
+      }
+    }
+    if (this.bottomTicker) {
+      this.bottomTicker.x += (tickerSpeed * delta) / 1000;
+      if (this.bottomTicker.x >= 0) {
+        this.bottomTicker.x = -this.bottomTicker.width / 2;
+      }
     }
   }
 

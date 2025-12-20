@@ -9,6 +9,7 @@ export class GameScene extends Phaser.Scene {
 
   init(data) {
     this.playerName = data.playerName || 'AAA';
+    this.playerEmail = data.playerEmail || null;
   }
 
   create() {
@@ -29,7 +30,7 @@ export class GameScene extends Phaser.Scene {
     this.survivalBonusIndex = 0;
 
     // Start game in ScoreManager
-    ScoreManager.startGame(this.playerName);
+    ScoreManager.startGame(this.playerName, this.playerEmail);
 
     // Create starfield background
     this.createStarfield();

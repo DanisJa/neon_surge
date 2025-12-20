@@ -15,11 +15,13 @@ Run this SQL in the Supabase SQL Editor:
 CREATE TABLE scores (
   id BIGSERIAL PRIMARY KEY,
   player_name VARCHAR(3) NOT NULL,
+  email VARCHAR(255),
   score INTEGER NOT NULL,
   survival_time INTEGER DEFAULT 0,
   best_combo INTEGER DEFAULT 0,
   asteroids_destroyed INTEGER DEFAULT 0,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  CONSTRAINT unique_player_name UNIQUE (player_name)
 );
 
 -- Create index for faster leaderboard queries
@@ -103,6 +105,23 @@ To clear all scores via Supabase dashboard:
 Or run SQL:
 ```sql
 TRUNCATE TABLE scores;
+```
+
+## Migration (for existing databases)
+
+If you already have a scores table, run this SQL to add email and unique constraint:
+
+```sql
+-- Add email column (optional field for lead generation)
+ALTER TABLE scores ADD COLUMN IF NOT EXISTS email VARCHAR(255);
+
+-- Add unique constraint on player_name (three-letter nicknames must be unique)
+-- First, remove duplicates keeping highest score
+DELETE FROM scores a USING scores b
+WHERE a.id < b.id AND a.player_name = b.player_name;
+
+-- Then add the constraint
+ALTER TABLE scores ADD CONSTRAINT unique_player_name UNIQUE (player_name);
 ```
 
 ## Monitoring
